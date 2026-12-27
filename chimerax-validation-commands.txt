@@ -1,0 +1,37 @@
+# ==============================================================================
+# UCSF ChimeraX Structural Validation Commands
+# Project: SARS-CoV-2 Mpro AlphaFold2 (Rank 1, model_3) vs. Experimental 6Y2E
+# ==============================================================================
+# Model #1: Experimental apo X-ray crystal structure (6Y2E.pdb, Chain A)
+# Model #2: AlphaFold2 top-ranked monomer (mpro_monomer_f6ed5_unrelaxed_rank_001_alphafold2_ptm_model_3_seed_000.pdb, Chain A)
+
+# 1. Load structures
+open structures/experimental/6Y2E.pdb
+open structures/predicted/mpro_monomer_f6ed5_unrelaxed_rank_001_alphafold2_ptm_model_3_seed_000.pdb
+
+# 2. Global superposition (Matchmaker; pruning cutoff = 2.0 A)
+# Output: 1.230 A across 253 pruned pairs; 1.813 A across all 306 pairs (Score = 1596.2)
+matchmaker #2/A to #1/A
+
+# 3. Tier 1 — Global-Context C-alpha RMSD (holding full-monomer alignment fixed)
+rmsd #2/A:8-184@CA to #1/A:8-184@CA     # Catalytic Core (Domains I + II): 1.545 A (177 pairs)
+rmsd #2/A:8-101@CA to #1/A:8-101@CA     # Domain I: 1.340 A (94 pairs)
+rmsd #2/A:102-184@CA to #1/A:102-184@CA # Domain II: 1.748 A (83 pairs)
+rmsd #2/A:185-200@CA to #1/A:185-200@CA # Connecting Loop: 0.866 A (16 pairs)
+rmsd #2/A:201-306@CA to #1/A:201-306@CA # Domain III (+ C-tail): 1.987 A (106 pairs)
+rmsd #2/A:1-7@CA to #1/A:1-7@CA         # N-finger: 4.680 A (7 pairs)
+
+# 4. Tier 2 — Individual-Alignment C-alpha RMSD (local rigid-body fit per region)
+align #2/A:8-184@CA to #1/A:8-184@CA     # Catalytic Core (Domains I + II): 0.896 A (177 pairs)
+align #2/A:8-101@CA to #1/A:8-101@CA     # Domain I: 0.956 A (94 pairs)
+align #2/A:102-184@CA to #1/A:102-184@CA # Domain II: 0.601 A (83 pairs)
+align #2/A:185-200@CA to #1/A:185-200@CA # Connecting Loop: 0.348 A (16 pairs)
+align #2/A:201-306@CA to #1/A:201-306@CA # Domain III (+ C-tail): 1.273 A (106 pairs)
+align #2/A:1-7@CA to #1/A:1-7@CA         # N-finger: 2.436 A (7 pairs)
+
+# 5. Restore global alignment & measure catalytic dyad geometry
+matchmaker #2/A to #1/A
+distance #2/A:41@NE2 #2/A:145@SG         # His41 NE2 - Cys145 SG = 3.612 A
+
+# 6. Optional: Color AlphaFold2 model by pLDDT (stored in B-factor column)
+color bfactor #2 palette alphafold
